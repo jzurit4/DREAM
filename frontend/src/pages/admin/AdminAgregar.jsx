@@ -26,7 +26,7 @@ function AdminAgregar() {
     setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!form.nombre.trim() || !form.precio || !form.stock) {
@@ -34,15 +34,18 @@ function AdminAgregar() {
       return;
     }
 
-    agregarProducto({
-      ...form,
-      precio: Number(form.precio),
-      precioOriginal: form.precioOriginal ? Number(form.precioOriginal) : null,
-      stock: Number(form.stock),
-    });
-
-    setMensaje({ type: 'success', text: `Producto "${form.nombre}" agregado correctamente.` });
-    setTimeout(() => navigate('/admin/lista'), 1200);
+    try {
+      await agregarProducto({
+        ...form,
+        precio: Number(form.precio),
+        precioOriginal: form.precioOriginal ? Number(form.precioOriginal) : null,
+        stock: Number(form.stock),
+      });
+      setMensaje({ type: 'success', text: `Producto "${form.nombre}" agregado correctamente.` });
+      setTimeout(() => navigate('/admin/lista'), 1200);
+    } catch (error) {
+      setMensaje({ type: 'danger', text: `No se pudo guardar el producto: ${error.message}` });
+    }
   };
 
   return (

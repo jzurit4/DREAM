@@ -40,21 +40,24 @@ function AdminModificar() {
     setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.nombre.trim() || form.precio === '' || form.stock === '') {
       setMensaje({ type: 'danger', text: 'Completa los campos obligatorios.' });
       return;
     }
 
-    modificarProducto(id, {
-      ...form,
-      precio: Number(form.precio),
-      precioOriginal: form.precioOriginal ? Number(form.precioOriginal) : null,
-      stock: Number(form.stock),
-    });
-
-    setMensaje({ type: 'success', text: `Producto "${form.nombre}" actualizado.` });
+    try {
+      await modificarProducto(id, {
+        ...form,
+        precio: Number(form.precio),
+        precioOriginal: form.precioOriginal ? Number(form.precioOriginal) : null,
+        stock: Number(form.stock),
+      });
+      setMensaje({ type: 'success', text: `Producto "${form.nombre}" actualizado.` });
+    } catch (error) {
+      setMensaje({ type: 'danger', text: `No se pudo actualizar el producto: ${error.message}` });
+    }
   };
 
   return (

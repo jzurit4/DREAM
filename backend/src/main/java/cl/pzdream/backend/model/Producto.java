@@ -1,6 +1,7 @@
 package cl.pzdream.backend.model;
 
 import jakarta.persistence.*;
+import java.util.Map;
 
 @Entity
 @Table(name = "productos")
@@ -31,6 +32,10 @@ public class Producto {
 
     private Boolean oferta = false;
 
+    @Convert(converter = EspecificacionesConverter.class)
+    @Column(length = 4000)
+    private Map<String, String> especificaciones;
+
     public Producto() {
     }
 
@@ -60,4 +65,7 @@ public class Producto {
 
     public Boolean getOferta() { return oferta; }
     public void setOferta(Boolean oferta) { this.oferta = oferta; }
+
+    public Map<String, String> getEspecificaciones() { return especificaciones; }
+    public void setEspecificaciones(Map<String, String> especificaciones) { this.especificaciones = especificaciones; }
 }

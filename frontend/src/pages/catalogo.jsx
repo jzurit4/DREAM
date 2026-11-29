@@ -9,7 +9,7 @@ import { CATEGORIAS } from '../data/productos';
 import '../assets/css/catalogo.css';
 
 function Catalogo() {
-  const { productos } = useProducts();
+  const { productos, cargandoProductos, errorProductos, recargarProductos } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   
   const categoriaActiva = searchParams.get('categoria') || '';
@@ -65,6 +65,16 @@ function Catalogo() {
         Catálogo de Productos
       </h1>
 
+      {cargandoProductos && <div className="alert alert-info">Cargando catálogo...</div>}
+      {errorProductos && (
+        <div className="alert alert-danger" role="alert">
+          No se pudo conectar con el catálogo: {errorProductos}{' '}
+          <button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={recargarProductos}>
+            Reintentar
+          </button>
+        </div>
+      )}
+
       {/* Filtros por categoría */}
       <div className="mb-3 d-flex flex-wrap gap-2">
         <button
@@ -102,7 +112,7 @@ function Catalogo() {
         {filtrados.length} {filtrados.length === 1 ? 'producto' : 'productos'}
       </span>
 
-      {filtrados.length === 0 ? (
+      {!cargandoProductos && !errorProductos && filtrados.length === 0 ? (
         <div className="text-center py-5">
           <i className="fas fa-box-open fa-3x text-muted mb-3"></i>
           <p className="text-muted">No hay productos que coincidan con "{busqueda}".</p>
@@ -117,13 +127,13 @@ function Catalogo() {
             Ver todos los productos
           </button>
         </div>
-      ) : (
+      ) : !cargandoProductos && !errorProductos ? (
         <div className="row g-4">
           {filtrados.map((p) => (
             <ProductCard key={p.id} producto={p} />
           ))}
         </div>
-      )}
+      ) : null}
     </Layout>
   );
 }

@@ -16,7 +16,6 @@ import java.util.List;
 @Service
 @Transactional
 public class UsuarioService {
-
     private final UsuarioRepository repo;
     private final PasswordEncoder encoder;
 
@@ -83,9 +82,6 @@ public class UsuarioService {
         usuario.setUsername(req.username());
         if (req.password() != null && !req.password().isBlank()) {
             usuario.setPasswordHash(encoder.encode(req.password()));
-        }
-        if (nuevo && (req.password() == null || req.password().isBlank())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
         }
         if (req.role() != null) {
             usuario.setRole(req.role());

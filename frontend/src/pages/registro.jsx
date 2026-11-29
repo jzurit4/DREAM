@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 
 import Layout from '../components/layout/Layout';
-import { useUsers } from '../context/UsersContext';
+import { apiAuth } from '../utils/api';
 import '../assets/css/login.css';
 
 function Registro() {
   const navigate = useNavigate();
-  const { usuarios, agregarUsuario } = useUsers();
 
   const [nombre, setNombre] = useState('');
   const [apellido, setApellido] = useState('');
@@ -17,6 +16,7 @@ function Registro() {
   const [telefono, setTelefono] = useState('');
   const [aceptaTerminos, setAceptaTerminos] = useState(false);
   const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
   // 
   const handleTelefonoChange = (e) => {
@@ -26,7 +26,7 @@ function Registro() {
     setTelefono(valorLimpio);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -48,37 +48,25 @@ function Registro() {
       return;
     }
 
-    // Verificamos si el correo ya existe
-    const emailDuplicado = usuarios.some(
-      (u) => u.email.toLowerCase() === emailNormalizado
-    );
-
-    if (emailDuplicado) {
-      setError('Este correo electrónico ya está registrado. Intenta con otro.');
-      return;
+    setEnviando(true);
+    try {
+      await apiAuth('/api/auth/registro', {
+        method: 'POST',
+        body: {
+          nombre: `${nombre.trim()} ${apellido.trim()}`,
+          email: emailNormalizado,
+          telefono: telefono.trim(),
+          direccion: direccion.trim(),
+          password,
+        },
+      });
+      alert('¡Registro exitoso! Ahora puedes iniciar sesión.');
+      navigate('/login');
+    } catch (submitError) {
+      setError(submitError.message || 'No se pudo completar el registro.');
+    } finally {
+      setEnviando(false);
     }
-
-    // Verificamos si el telefono ya existe
-    const telefonoDuplicado = usuarios.some(
-      (u) => u.telefono.replace(/\s+/g, '') === telefonoNormalizado
-    );
-
-    if (telefonoDuplicado) {
-      setError('Este número de teléfono ya está asociado a otra cuenta.');
-      return;
-    }
-
-    // Si todo esta bien, guardamos al usuario
-    agregarUsuario({
-      nombre: `${nombre.trim()} ${apellido.trim()}`,
-      email: emailNormalizado,
-      telefono: telefono.trim(), 
-      direccion: direccion.trim(),
-      password: password, 
-    });
-
-    alert('¡Registro exitoso! Ahora puedes iniciar sesión.');
-    navigate('/login');
   };
 
   return (
@@ -142,8 +130,8 @@ function Registro() {
               </label>
             </div>
 
-            <button type="submit" className="btn btn-login w-100">
-              <i className="fas fa-user-check me-2"></i>Registrarse
+            <button type="submit" className="btn btn-login w-100" disabled={enviando}>
+              <i className="fas fa-user-check me-2"></i>{enviando ? 'Registrando...' : 'Registrarse'}
             </button>
           </form>
 

@@ -1,3 +1,24 @@
+//correr test
+cd ".\backend"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.jvmArguments=-Dserver.port=8183 -Dapp.cors.allowed-origins=http://localhost:9877"
+
+cd ".\backend\auth-service"
+..\mvnw.cmd spring-boot:run "-Dspring-boot.run.jvmArguments=-Dserver.port=8184 -Dapp.cors.allowed-origins=http://localhost:9877"
+
+cd ".\frontend"
+npm run test:backend
+
+//inicio local
+
+//productos
+cd ".\backend"
+.\mvnw.cmd spring-boot:run
+
+//autenticacion
+cd ".\backend\auth-service"
+..\mvnw.cmd spring-boot:run
+
+//solo EC2
 1. cd frontend
 2. npm run dev
 

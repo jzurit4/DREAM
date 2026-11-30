@@ -3,19 +3,6 @@ Este proyecto es la migración y actualización de una tienda online de tecnolog
 
 Originalmente construida en HTML/CSS/JS básico y refactorizada primero a una SPA con persistencia en localStorage, la plataforma evolucionó a una arquitectura full stack: el frontend consume APIs REST para catálogo, autenticación y usuarios, mientras mantiene localStorage para estado puramente del cliente (carrito, sesión visual, preferencias).
 
-Arquitectura del Sistema
-┌────────────────────────┐         ┌──────────────────────────┐
-│  Frontend React (SPA)  │ ──────▶ │  backend (productos)     │
-│  Vite + React Router   │         │  Spring Boot · :8081     │
-│  Consumido vía Axios   │         │  /api/productos          │
-└────────────────────────┘         └──────────────────────────┘
-            │
-            │                        ┌──────────────────────────┐
-            └──────────────────────▶ │  auth-service            │
-                                     │  Spring Boot · :8082     │
-                                     │  /api/auth, /api/usuarios│
-                                     │  JWT + Spring Security   │
-                                     └──────────────────────────┘
                                      
 Frontend: React 19 + Vite + React Router DOM 7.
 

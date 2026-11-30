@@ -23,7 +23,7 @@ public class AuthController {
 
     @PostMapping("/registro")
     public ResponseEntity<UsuarioResponse> registro(@Valid @RequestBody RegisterRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.registro(req));
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(req));
     }
 
     @PostMapping("/login")

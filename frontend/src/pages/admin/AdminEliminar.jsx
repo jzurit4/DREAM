@@ -15,15 +15,19 @@ function AdminEliminar() {
 
   const producto = id ? getProducto(id) : null;
 
-  const handleEliminar = () => {
+  const handleEliminar = async () => {
     if (!producto) return;
     const confirmado = confirm(`¿Eliminar "${producto.nombre}"? Esta acción no se puede deshacer.`);
     if (!confirmado) return;
 
-    eliminarProducto(producto.id);
-    setMensaje({ type: 'success', text: `"${producto.nombre}" eliminado correctamente.` });
-    setId('');
-    setTimeout(() => navigate('/admin/lista'), 1200);
+    try {
+      await eliminarProducto(producto.id);
+      setMensaje({ type: 'success', text: `"${producto.nombre}" eliminado correctamente.` });
+      setId('');
+      setTimeout(() => navigate('/admin/lista'), 1200);
+    } catch (error) {
+      setMensaje({ type: 'danger', text: `No se pudo eliminar el producto: ${error.message}` });
+    }
   };
 
   return (

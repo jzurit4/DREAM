@@ -10,7 +10,7 @@ import { formatCLP } from '../utils/format';
 function Checkout() {
   const navigate = useNavigate();
   const { items, total, clear } = useCart();
-  const { registrarCompra, usuarios } = useUsers();
+  const { registrarCompra } = useUsers();
   const { agregarOrden } = useOrders();
   const { user } = useAuth(); // Obtenemos el usuario logueado
 
@@ -24,19 +24,16 @@ function Checkout() {
   //Autocompletar datos si el usuario ya inicio sesión
   useEffect(() => {
     if (user) {
-      const datosUsuario = usuarios.find(u => u.email.toLowerCase() === user.email.toLowerCase());
-      if (datosUsuario) {
-        const partesNombre = datosUsuario.nombre.split(' ');
-        setForm(prev => ({
-          ...prev,
-          nombre: partesNombre[0] || '',
-          apellido: partesNombre.slice(1).join(' ') || '',
-          email: datosUsuario.email,
-          calle: datosUsuario.direccion || '', // Usamos la direccion guardada
-        }));
-      }
+      const partesNombre = user.nombre.split(' ');
+      setForm(prev => ({
+        ...prev,
+        nombre: partesNombre[0] || '',
+        apellido: partesNombre.slice(1).join(' ') || '',
+        email: user.email,
+        calle: user.direccion || '',
+      }));
     }
-  }, [user, usuarios]);
+  }, [user]);
 
   if (items.length === 0 && !success) {
     return (
@@ -79,13 +76,6 @@ function Checkout() {
     // Validaciones basicas
     if (!form.nombre || !form.apellido || !form.calle || !form.comuna) {
       setError('Por favor, completa todos los campos obligatorios (*).');
-      return;
-    }
-
-    // Doble verificacion: comprobar que el correo realmente exista
-    const usuarioExiste = usuarios.find(u => u.email.toLowerCase() === form.email.toLowerCase());
-    if (!usuarioExiste) {
-      setError('El correo ingresado no está registrado. Por favor, verifica tu cuenta.');
       return;
     }
 

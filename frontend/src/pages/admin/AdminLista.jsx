@@ -12,12 +12,14 @@ function AdminLista() {
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [cantidadSumar, setCantidadSumar] = useState(10);
   const [mensajeExito, setMensajeExito] = useState('');
+  const [tipoMensaje, setTipoMensaje] = useState('success');
 
   // Abrir modal
   const abrirModal = (producto) => {
     setProductoSeleccionado(producto);
     setCantidadSumar(10);
     setMensajeExito('');
+    setTipoMensaje('success');
     setShowModal(true);
   };
 
@@ -28,14 +30,20 @@ function AdminLista() {
   };
 
   // Guardar stock
-  const handleReabastecer = (e) => {
+  const handleReabastecer = async (e) => {
     e.preventDefault();
     if (!productoSeleccionado || cantidadSumar <= 0) return;
 
     const nuevoStock = Number(productoSeleccionado.stock) + Number(cantidadSumar);
-    modificarProducto(productoSeleccionado.id, { stock: nuevoStock });
-
-    setMensajeExito(`¡Éxito! Se agregaron ${cantidadSumar} unidades a "${productoSeleccionado.nombre}".`);
+    try {
+      await modificarProducto(productoSeleccionado.id, { stock: nuevoStock });
+      setTipoMensaje('success');
+      setMensajeExito(`¡Éxito! Se agregaron ${cantidadSumar} unidades a "${productoSeleccionado.nombre}".`);
+    } catch (error) {
+      setTipoMensaje('danger');
+      setMensajeExito(`No se pudo guardar el nuevo stock: ${error.message}`);
+      return;
+    }
     
     setTimeout(() => {
       cerrarModal();
@@ -131,8 +139,8 @@ function AdminLista() {
                 <form onSubmit={handleReabastecer}>
                   <div className="modal-body">
                     {mensajeExito ? (
-                      <div className="alert alert-success text-center py-4 mb-0">
-                        <i className="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                      <div className={`alert alert-${tipoMensaje} text-center py-4 mb-0`}>
+                        <i className={`fas ${tipoMensaje === 'success' ? 'fa-check-circle text-success' : 'fa-exclamation-circle text-danger'} fa-3x mb-3`}></i>
                         <h5>{mensajeExito}</h5>
                       </div>
                     ) : (

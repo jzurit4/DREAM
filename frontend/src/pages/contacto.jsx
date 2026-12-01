@@ -1,35 +1,26 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 
 import Layout from '../components/layout/Layout';
 import { useAuth } from '../context/AuthContext';
 import '../assets/css/contacto.css';
 
-const CONTACTO_API = `${import.meta.env.VITE_API_CONTACTO || 'http://localhost:8083'}/api/contacto`;
-
 function Contacto() {
-  const { user, token } = useAuth();
-  const usuario = user?.nombre || user?.username;
+  const { user } = useAuth();
+  const usuario = user?.nombre;
 
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const publicacionesIniciales = [
+    { id: 1, type: 'duda', title: 'Compatibilidad de RAM con Ryzen 7000', content: '¿Es preferible ir por 6000MHz CL30 o la diferencia frente a CL36 es mínima en juegos?', author: 'Usuario', replies: [] },
+    { id: 2, type: 'recomendacion', title: 'Build para edición de video por $800.000 CLP', content: 'Busco armar un PC optimizado para Premiere Pro y After Effects.', author: 'Usuario', replies: [] },
+  ];
 
-  const cargarPosts = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await fetch(CONTACTO_API);
-      if (!res.ok) throw new Error('Error al cargar consultas');
-      const data = await res.json();
-      setPosts(data);
-    } catch (error) {
-      console.error('Error conectando con contacto-service:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [posts, setPosts] = useState(() => {
+    const guardadas = localStorage.getItem('posts');
+    return guardadas ? JSON.parse(guardadas) : publicacionesIniciales;
+  });
 
   useEffect(() => {
-    cargarPosts();
-  }, [cargarPosts]);
+    localStorage.setItem('posts', JSON.stringify(posts));
+  }, [posts]);
 
   const [type, setType] = useState('');
   const [title, setTitle] = useState('');
@@ -37,72 +28,33 @@ function Contacto() {
   const [replyText, setReplyText] = useState({});
   const [replyOpen, setReplyOpen] = useState(null);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!usuario) { alert('Debes iniciar sesión para publicar.'); return; }
     if (!type || !title.trim() || !content.trim()) return;
 
-    try {
-      const res = await fetch(CONTACTO_API, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          type,
-          title: title.trim(),
-          content: content.trim(),
-          author: usuario,
-        }),
-      });
-
-      if (!res.ok) throw new Error('Error al publicar');
-      const creado = await res.json();
-      setPosts((prev) => [creado, ...prev]);
-      setType('');
-      setTitle('');
-      setContent('');
-    } catch (error) {
-      console.error(error);
-      alert('No se pudo publicar la consulta.');
-    }
+    const newPost = { id: Date.now(), type, title: title.trim(), content: content.trim(), author: usuario, replies: [] };
+    setPosts((prev) => [newPost, ...prev]);
+    setType(''); setTitle(''); setContent('');
   };
 
   const toggleReply = (postId) => setReplyOpen((prev) => (prev === postId ? null : postId));
   const handleReplyChange = (postId, value) => setReplyText((prev) => ({ ...prev, [postId]: value }));
 
-  const handleReplySubmit = async (e, postId) => {
+  const handleReplySubmit = (e, postId) => {
     e.preventDefault();
     if (!usuario) { alert('Debes iniciar sesión para responder.'); return; }
     const text = replyText[postId]?.trim();
     if (!text) return;
 
-    try {
-      const res = await fetch(`${CONTACTO_API}/${postId}/respuestas`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          author: usuario,
-          text,
-        }),
-      });
-
-      if (!res.ok) throw new Error('Error al enviar respuesta');
-      const postActualizado = await res.json();
-
-      setPosts((prevPosts) =>
-        prevPosts.map((post) => (post.id === postId ? postActualizado : post))
-      );
-      setReplyText((prev) => ({ ...prev, [postId]: '' }));
-      setReplyOpen(null);
-    } catch (error) {
-      console.error(error);
-      alert('No se pudo enviar la respuesta.');
-    }
+    const newReply = { id: Date.now(), author: usuario, text };
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId ? { ...post, replies: [...post.replies, newReply] } : post
+      )
+    );
+    setReplyText((prev) => ({ ...prev, [postId]: '' }));
+    setReplyOpen(null);
   };
 
   return (

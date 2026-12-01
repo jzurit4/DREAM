@@ -32,3 +32,8 @@ cd ~/DREAM/backend/auth-service && APP_JWT_SECRET="$(openssl rand -base64 48)" n
 //comprobar que corre en ec2
 3. Invoke-RestMethod "http://18.214.179.43:8081/api/productos"
 Test-NetConnection 18.214.179.43 -Port 8082
+
+//verificar token
+const sesion = JSON.parse(localStorage.getItem('pz_session'));
+console.log('Usuario:', sesion?.user);
+console.log('Token:', sesion?.token);
